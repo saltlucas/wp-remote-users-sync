@@ -113,7 +113,7 @@ if ( ! function_exists( 'wprus_maybe_redirect_logged_in_from_login' ) ) {
 			return;
 		}
 
-		if ( isset( $_REQUEST['reauth'] ) || isset( $_REQUEST['interim-login'] ) ) {
+		if ( isset( $_REQUEST['interim-login'] ) ) {
 			return;
 		}
 
