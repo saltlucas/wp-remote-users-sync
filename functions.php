@@ -96,6 +96,16 @@ if ( ! function_exists( 'wprus_get_admin_template' ) ) {
 }
 
 if ( ! function_exists( 'wprus_maybe_redirect_logged_in_from_login' ) ) {
+	function wprus_is_login_request_action_exempt( $action ) {
+		return in_array( $action, array( 'logout', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'postpass' ), true );
+	}
+
+	function wprus_is_allowed_reauth_login_request( $action ) {
+		$allowed = in_array( $action, array( 'bp-spam' ), true );
+
+		return (bool) apply_filters( 'wprus_allow_logged_in_reauth_request', $allowed, $action );
+	}
+
 	function wprus_maybe_redirect_logged_in_from_login() {
 		if ( ! is_user_logged_in() ) {
 			return;
@@ -109,7 +119,7 @@ if ( ! function_exists( 'wprus_maybe_redirect_logged_in_from_login' ) ) {
 
 		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
 
-		if ( in_array( $action, array( 'logout', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'postpass' ), true ) ) {
+		if ( wprus_is_login_request_action_exempt( $action ) ) {
 			return;
 		}
 
@@ -121,6 +131,10 @@ if ( ! function_exists( 'wprus_maybe_redirect_logged_in_from_login' ) ) {
 
 		if ( isset( $_REQUEST['redirect_to'] ) ) {
 			$redirect_to = wp_validate_redirect( wp_unslash( $_REQUEST['redirect_to'] ), '' );
+		}
+
+		if ( isset( $_REQUEST['reauth'] ) && wprus_is_allowed_reauth_login_request( $action ) ) {
+			return;
 		}
 
 		if ( '' === $redirect_to ) {
