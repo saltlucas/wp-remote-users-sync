@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*-salt.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the plugin version matches the tag
+        run: |
+          version=$(sed -n 's/^Version: *//p' wprus.php | tr -d '\r')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::wprus.php says Version: $version but the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      # The folder inside the zip must be wp-remote-users-sync, or WordPress
+      # installs it as a separate plugin. Excluded files are set in .gitattributes.
+      - name: Build the plugin zip
+        run: git archive --format=zip --prefix=wp-remote-users-sync/ -o wp-remote-users-sync.zip "$GITHUB_REF_NAME"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" wp-remote-users-sync.zip --title "$GITHUB_REF_NAME" --generate-notes

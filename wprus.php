@@ -3,9 +3,10 @@
 Plugin Name: WP Remote Users Sync
 Plugin URI: https://github.com/froger-me/wp-remote-users-sync
 Description: Synchronise WordPress users across connected sites while checking account identities before registration and incoming changes.
-Version: 2.4.1
+Version: 2.4.1-salt.1
 Author: Alexandre Froger
 Author URI: https://froger.me/
+Update URI: https://github.com/saltlucas/wp-remote-users-sync
 Text Domain: wp-remote-users-sync
 Domain Path: /languages
 
