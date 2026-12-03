@@ -64,6 +64,11 @@ class Wprus_Settings {
 	 * @var string
 	 */
 	protected $error;
+	/**
+	 * Encryption settings missing when validation ran.
+	 *
+	 * @var array
+	 */
 	protected $missing_config_fields = array();
 
 	/**
@@ -1125,11 +1130,11 @@ class Wprus_Settings {
 		$meta_keys = wp_cache_get( 'wprus_meta_keys', 'wprus' );
 
 		if ( ! $meta_keys ) {
-			$exclude      = $this->get_excluded_meta();
-			$exclude_like = $this->get_excluded_meta_like();
+			$exclude       = $this->get_excluded_meta();
+			$exclude_like  = $this->get_excluded_meta_like();
 			$max_meta_keys = absint( apply_filters( 'wprus_settings_max_meta_keys', self::DEFAULT_MAX_META_KEYS ) );
-			$table        = Wprus::get_table( 'usermeta' );
-			$sql          = "
+			$table         = Wprus::get_table( 'usermeta' );
+			$sql           = "
 				SELECT DISTINCT meta_key
 				FROM {$table} m
 				WHERE m.meta_key NOT IN (" . implode( ',', array_fill( 0, count( $exclude ), '%s' ) ) . ')

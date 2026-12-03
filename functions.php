@@ -133,44 +133,61 @@ if ( ! function_exists( 'wprus_get_admin_template' ) ) {
 }
 
 if ( ! function_exists( 'wprus_maybe_redirect_logged_in_from_login' ) ) {
+	/**
+	 * Check whether a login page action must stay reachable for logged-in users.
+	 *
+	 * @param string $action Login page action.
+	 * @return bool Whether the action is exempt from the redirect.
+	 */
 	function wprus_is_login_request_action_exempt( $action ) {
 		return in_array( $action, array( 'logout', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'postpass' ), true );
 	}
 
+	/**
+	 * Check whether a logged-in reauth request may show the login page.
+	 *
+	 * @param string $action Login page action.
+	 * @return bool Whether the reauth request is allowed through.
+	 */
 	function wprus_is_allowed_reauth_login_request( $action ) {
 		$allowed = in_array( $action, array( 'bp-spam' ), true );
 
 		return (bool) apply_filters( 'wprus_allow_logged_in_reauth_request', $allowed, $action );
 	}
 
+	/**
+	 * Send logged-in users away from the login page instead of showing the form.
+	 *
+	 * @return void No value is returned.
+	 */
 	function wprus_maybe_redirect_logged_in_from_login() {
 		if ( ! is_user_logged_in() ) {
 			return;
 		}
 
-		$request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
+		$request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if ( 'GET' !== $request_method ) {
 			return;
 		}
 
-		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		if ( wprus_is_login_request_action_exempt( $action ) ) {
 			return;
 		}
 
-		if ( isset( $_REQUEST['interim-login'] ) ) {
+		if ( isset( $_REQUEST['interim-login'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
 
 		$redirect_to = '';
 
-		if ( isset( $_REQUEST['redirect_to'] ) ) {
-			$redirect_to = wp_validate_redirect( wp_unslash( $_REQUEST['redirect_to'] ), '' );
+		if ( isset( $_REQUEST['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$redirect_to = wp_validate_redirect( wp_unslash( $_REQUEST['redirect_to'] ), '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		}
 
-		if ( isset( $_REQUEST['reauth'] ) && wprus_is_allowed_reauth_login_request( $action ) ) {
+		if ( isset( $_REQUEST['reauth'] ) && wprus_is_allowed_reauth_login_request( $action ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
 
