@@ -132,6 +132,37 @@ if ( ! function_exists( 'wprus_get_admin_template' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wprus_allow_external_registration' ) ) {
+	/**
+	 * Let registration forms that call wp_create_user() directly, such as s2Member Pro, create accounts.
+	 *
+	 * Listening on wprus_validate_user_creation stops the identity guard from throwing for these forms.
+	 * s2Member creates the account after charging the card on paid checkouts, so a thrown guard left
+	 * customers charged with no account. The connected sites are still checked again after creation,
+	 * and the outgoing Create is skipped when a site already has the username or email.
+	 *
+	 * @param string          $username Username being created.
+	 * @param string          $email    Email address being created.
+	 * @param array           $data     User fields being inserted.
+	 * @param true|WP_Error   $result   Connected-site check result.
+	 * @return void No value is returned.
+	 */
+	function wprus_allow_external_registration( $username, $email, $data, $result ) {
+		if ( is_wp_error( $result ) ) {
+			Wprus_Logger::log(
+				sprintf(
+					// translators: %1$s is the username; %2$s is the error code.
+					__( 'Account "%1$s" was created by a registration form outside WordPress\'s own screens although the connected-site check returned %2$s. The outgoing Create action will be skipped.', 'wp-remote-users-sync' ),
+					$username,
+					$result->get_error_code()
+				),
+				'warning',
+				'db_log'
+			);
+		}
+	}
+}
+
 if ( ! function_exists( 'wprus_maybe_redirect_logged_in_from_login' ) ) {
 	/**
 	 * Check whether a login page action must stay reachable for logged-in users.

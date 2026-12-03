@@ -3,7 +3,7 @@
 Plugin Name: WP Remote Users Sync
 Plugin URI: https://github.com/froger-me/wp-remote-users-sync
 Description: Synchronise WordPress users across connected sites while checking account identities before registration and incoming changes.
-Version: 2.4.1-salt.1
+Version: 2.4.1-salt.2
 Author: Alexandre Froger
 Author URI: https://froger.me/
 Update URI: https://github.com/saltlucas/wp-remote-users-sync
@@ -33,6 +33,7 @@ require_once WPRUS_PLUGIN_PATH . 'functions.php';
 require_once WPRUS_PLUGIN_PATH . 'inc/class-wprus.php';
 
 add_action( 'login_init', 'wprus_maybe_redirect_logged_in_from_login', 1, 0 );
+add_action( 'wprus_validate_user_creation', 'wprus_allow_external_registration', 10, 4 );
 
 register_activation_hook( __FILE__, array( 'Wprus', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Wprus', 'deactivate' ) );

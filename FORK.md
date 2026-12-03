@@ -22,6 +22,7 @@ Upstream tag `v2.4.1`. The fork commits sit on top of that tag.
 | Remove the global `php_log()` debug helper. | `functions.php` | Debug code. |
 | Redirect logged-in users away from `wp-login.php`. Logout, password reset, and interim login still show the page. A reauth request shows the page only when the `wprus_allow_logged_in_reauth_request` filter allows it; by default only `bp-spam` is allowed. | `functions.php`, `wprus.php` | Users who are already logged in through sync kept seeing the login form. |
 | Do not send a remote logout when `wp-login.php?reauth=1` clears the cookie. | `inc/api/class-wprus-api-logout.php` | A reauth logged users out of every connected site. |
+| Listen on `wprus_validate_user_creation`, so registration forms that call `wp_create_user()` directly can create accounts. A connected-site conflict is logged, and the outgoing Create is skipped. | `functions.php`, `wprus.php` | Upstream's identity guard throws for any other registration path. s2Member Pro creates the account after charging the card, so paid checkouts charged customers and created no account. |
 
 ## Releasing
 
