@@ -6,7 +6,7 @@ This is a fork of [froger-me/wp-remote-users-sync](https://github.com/froger-me/
 
 ## Base
 
-Upstream tag `v2.3.0`. The fork commits sit on top of that tag.
+Upstream tag `v2.4.1`. The fork commits sit on top of that tag.
 
 ## Changes from upstream
 
@@ -26,10 +26,12 @@ Upstream tag `v2.3.0`. The fork commits sit on top of that tag.
 git remote add upstream https://github.com/froger-me/wp-remote-users-sync.git  # once
 git fetch upstream --tags
 git checkout -b salt-<version> main
-git rebase --onto v<version> v2.3.0   # replay the fork commits onto the new tag
+git rebase --onto v<version> v2.4.1   # replay the fork commits onto the new tag
 # resolve conflicts, test, then update "Base" above
 ```
 
 To hear about new releases, watch upstream on GitHub with Watch → Custom → Releases. Patchstack also flags vulnerabilities in this plugin.
 
 Upstream 2.4.0 changed the request format between sites to JSON. Upgrade every connected site at the same time.
+
+New strings use the `wp-remote-users-sync` text domain. Upstream renamed it from `wprus` in 2.4.1.

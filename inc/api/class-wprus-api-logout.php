@@ -175,7 +175,7 @@ class Wprus_Api_Logout extends Wprus_Api_Abstract {
 
 		if ( $this->is_login_reauth_request() ) {
 			Wprus_Logger::log(
-				__( 'Logout action skipped - login page reauth request should not trigger remote logout notifications.', 'wprus' ),
+				__( 'Logout action skipped - login page reauth request should not trigger remote logout notifications.', 'wp-remote-users-sync' ),
 				'info',
 				'db_log'
 			);
