@@ -64,6 +64,11 @@ class Wprus_Settings {
 	 * @var string
 	 */
 	protected $error;
+	/**
+	 * Encryption settings missing when validation ran.
+	 *
+	 * @var array
+	 */
 	protected $missing_config_fields = array();
 
 	/**
@@ -1137,9 +1142,9 @@ class Wprus_Settings {
 
 		if ( ! $meta_keys ) {
 			$exclude      = $this->get_excluded_meta();
-			$exclude_like = $this->get_excluded_meta_like();
+			$exclude_like  = $this->get_excluded_meta_like();
 			$max_meta_keys = absint( apply_filters( 'wprus_settings_max_meta_keys', self::DEFAULT_MAX_META_KEYS ) );
-			$table        = Wprus::get_table( 'usermeta' );
+			$table         = Wprus::get_table( 'usermeta' );
 
 			$sql = "
 				SELECT DISTINCT meta_key
@@ -1163,7 +1168,7 @@ class Wprus_Settings {
 				$params[] = $max_meta_keys;
 			}
 
-			$query     = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$query    = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 			$meta_keys = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery -- Read distinct keys once and cache them below.
 
 			wp_cache_set( 'wprus_meta_keys', $meta_keys, 'wprus' );

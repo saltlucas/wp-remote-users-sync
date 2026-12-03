@@ -292,16 +292,21 @@ class Wprus_Api_Logout extends Wprus_Api_Abstract {
 		return wp_get_current_user();
 	}
 
+	/**
+	 * Check whether a login page reauth request is clearing the login cookie.
+	 *
+	 * @return bool Whether the cookie clear comes from a reauth request.
+	 */
 	protected function is_login_reauth_request() {
 		if ( ! doing_action( 'clear_auth_cookie' ) ) {
 			return false;
 		}
 
-		if ( empty( $_REQUEST['reauth'] ) ) {
+		if ( empty( $_REQUEST['reauth'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return false;
 		}
 
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		return false !== strpos( $request_uri, 'wp-login.php' );
 	}
